@@ -1,0 +1,37 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5 panggilan VapiNetwork</title>
+<style>body{font-family:system-ui;margin:24px;line-height:1.5}button{font-size:18px;padding:14px 20px;width:100%}pre{white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:12px}</style></head>
+<body><h2>5 panggilan berbayar VapiNetwork</h2>
+<p>Total <b>0,005 USDC di Base</b> (5 × 0,001). Penerima LI.FI: 0x29A57013BbF3fDBE2cCD6D3612FD45fd7ef27984. Setiap panggilan ditandatangani satu-satu di dompetmu. Pakai dompet yang terhubung ke akun Earn-mu dan ada USDC di Base.</p>
+<button id="go">Hubungkan dompet &amp; mulai</button><pre id="log"></pre>
+<script>
+const log=m=>{document.getElementById('log').textContent+=m+"\n"};
+const URL_="https://api.vapinetwork.ai/shim/lifi/chains";
+const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+async function call(from){
+ const r1=await fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chainTypes:["EVM"]})});
+ if(r1.status!==402) throw new Error("status "+r1.status);
+ const req=await r1.json(); const a=req.accepts[0];
+ const now=Math.floor(Date.now()/1000);
+ const nonce="0x"+[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const auth={from,to:a.payTo,value:a.amount,validAfter:String(now-60),validBefore:String(now+a.maxTimeoutSeconds),nonce};
+ const typed={types:{EIP712Domain:[{name:"name",type:"string"},{name:"version",type:"string"},{name:"chainId",type:"uint256"},{name:"verifyingContract",type:"address"}],
+ TransferWithAuthorization:[{name:"from",type:"address"},{name:"to",type:"address"},{name:"value",type:"uint256"},{name:"validAfter",type:"uint256"},{name:"validBefore",type:"uint256"},{name:"nonce",type:"bytes32"}]},
+ primaryType:"TransferWithAuthorization",
+ domain:{name:a.extra.name,version:a.extra.version,chainId:8453,verifyingContract:a.asset},
+ message:auth};
+ const sig=await ethereum.request({method:"eth_signTypedData_v4",params:[from,JSON.stringify(typed)]});
+ const payload={x402Version:2,resource:req.resource,accepted:a,payload:{signature:sig,authorization:auth}};
+ const r2=await fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json","PAYMENT-SIGNATURE":b64(payload),"X-PAYMENT":b64(payload)},body:JSON.stringify({chainTypes:["EVM"]})});
+ log("status "+r2.status); const t=await r2.text(); log(t.slice(0,300));
+ if(!r2.ok) throw new Error("gagal "+r2.status);
+}
+document.getElementById('go').onclick=async()=>{
+ try{
+  if(!window.ethereum){log("Buka halaman ini di browser dompetmu (MetaMask/OKX/dll).");return;}
+  const acc=await ethereum.request({method:"eth_requestAccounts"}); const from=acc[0]; log("Dompet: "+from);
+  try{await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]});}catch(e){log("Ganti jaringan ke Base dulu.");return;}
+  for(let i=1;i<=5;i++){log("Panggilan "+i+" dari 5, setujui di dompet..."); await call(from); log("Panggilan "+i+" beres.");}
+  log("SELESAI 5 panggilan. Kabari Kitto.");
+ }catch(e){log("Berhenti: "+(e.message||e));}
+};
+</script></body></html>
