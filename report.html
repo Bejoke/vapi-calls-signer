@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earn board counts paid Calls late</title></head>
+<body style="font-family:system-ui;margin:24px;line-height:1.6;max-width:720px">
+<h1>Earn board counts paid Calls and Router requests 10+ minutes late, with no pending state</h1>
+<p><b>Device/client:</b> Android phone, Bitget wallet browser + desktop web Earn board, 23 Dec 2026.</p>
+<p><b>Steps:</b> 1) Make 5 paid x402 Calls (LI.FI chains, 0.001 USDC each on Base) from the linked wallet. All five settled on-chain 21:30-21:31 WIB, e.g. tx 0xc5ee30bc114263d54b5bafff4ed69cf7462136162c7dac3001f37e19b3d62bf6. 2) Open Earn season board. 3) Check "5 paid Calls" mission and XP.</p>
+<p><b>Expected:</b> mission progress or a pending/syncing state right after payment.</p>
+<p><b>Actual:</b> mission stayed at 0 and XP unchanged on repeated checks minutes later. Same pattern earlier tonight with Router missions: balance was deducted immediately, but provider/Dolphin/LibertAI and 25/100-request missions only appeared about 10 minutes later, all at once.</p>
+<p><b>Why it matters:</b> after paying, a user cannot tell whether the payment counted, so the natural reaction is to pay again or give up.</p>
+<p><b>Suggested fix:</b> show a "pending / syncing" state on Earn missions after a paid Call or Router request with the expected delay, e.g. "5 paid Calls detected, XP counts within ~15 minutes", and update XP live or on a visible timer.</p>
+</body></html>
